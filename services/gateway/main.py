@@ -19,7 +19,7 @@ ROUTING_KEY = "sensor.event"
 # 1. Modele de l'event
 class Event(BaseModel):
     capteur_id: str
-    type: Literal["porte", "mouvement", "badge", "fumee"]
+    type: Literal["porte", "mouvement", "badge", "fumee", "temperature"]
     valeur: str   # porte: ouverte/fermee | mouvement: detecte | badge: ok/echec | fumee: detectee
     salle: str
 
