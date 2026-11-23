@@ -56,7 +56,7 @@ def recevoir_event(event: Event):
             ),
         )
         connection.close()
-    except pika.exceptions.AMQPError:
+    except (pika.exceptions.AMQPError, OSError):
         raise HTTPException(status_code=503, detail="RabbitMQ indisponible")
 
     return {"status": "ok", "message": "Event envoye a RabbitMQ", "event": data}
