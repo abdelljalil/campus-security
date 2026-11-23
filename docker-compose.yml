@@ -1,6 +1,7 @@
 services:
   rabbitmq:
     image: rabbitmq:3-management
+    hostname: rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -17,6 +18,16 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
+  gateway:
+    build: ./services/gateway
+    environment:
+      RABBIT_HOST: rabbitmq
+    ports:
+      - "8000:8000"
+    depends_on:
+      - rabbitmq
+    restart: on-failure
 
 volumes:
   rabbitmq_data:
