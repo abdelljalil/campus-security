@@ -28,6 +28,15 @@ services:
     depends_on:
       - rabbitmq
     restart: on-failure
+  detection:
+    build: ./services/detection
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      DATABASE_URL: postgresql://campus:secret@postgres:5432/campus
+    depends_on:
+      - rabbitmq
+      - postgres
+    restart: on-failure
 
 volumes:
   rabbitmq_data:
