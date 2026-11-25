@@ -304,7 +304,7 @@
             "fixedColor": "green"
           },
           "custom": {
-            "drawStyle": "bars",
+            "drawStyle": "line",
             "fillOpacity": 70,
             "lineWidth": 1,
             "barAlignment": 0
@@ -355,7 +355,7 @@
             "fixedColor": "red"
           },
           "custom": {
-            "drawStyle": "bars",
+            "drawStyle": "line",
             "fillOpacity": 70,
             "lineWidth": 1,
             "barAlignment": 0
