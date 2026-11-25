@@ -1,58 +1,645 @@
 {
-  "title": "Campus Security",
+  "title": "Campus Security - Supervision",
   "uid": "campus-security",
+  "tags": [
+    "iot",
+    "campus"
+  ],
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
-  "time": { "from": "now-1h", "to": "now" },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
   "panels": [
     {
-      "id": 1, "type": "stat", "title": "Events enregistres",
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
-      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-        "rawSql": "SELECT count(*) AS events FROM events" }]
+      "id": 1,
+      "type": "stat",
+      "title": "Events enregistres",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT count(*) AS \"Events\" FROM events"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
     },
     {
-      "id": 2, "type": "stat", "title": "Alertes",
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
-      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-        "rawSql": "SELECT count(*) AS alertes FROM alerts" }]
+      "id": 2,
+      "type": "stat",
+      "title": "Alertes (total)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT count(*) AS \"Alertes\" FROM alerts"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
     },
     {
-      "id": 3, "type": "bargauge", "title": "Alertes par type",
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 0 },
-      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-        "rawSql": "SELECT type, count(*) AS total FROM alerts GROUP BY type" }]
+      "id": 3,
+      "type": "stat",
+      "title": "Alertes (derniere heure)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT count(*) AS \"Alertes 1h\" FROM alerts WHERE \"timestamp\" > now() - interval '1 hour'"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
     },
     {
-      "id": 4, "type": "timeseries", "title": "Events par minute",
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
-      "targets": [{ "refId": "A", "format": "time_series", "rawQuery": true, "editorMode": "code",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-        "rawSql": "SELECT $__timeGroupAlias(\"timestamp\",'1m'), count(*) AS events FROM events WHERE $__timeFilter(\"timestamp\") GROUP BY 1 ORDER BY 1" }]
+      "id": 4,
+      "type": "stat",
+      "title": "Salles surveillees",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT count(DISTINCT salle) AS \"Salles\" FROM events"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
     },
     {
-      "id": 5, "type": "timeseries", "title": "Alertes par minute",
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
-      "targets": [{ "refId": "A", "format": "time_series", "rawQuery": true, "editorMode": "code",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-        "rawSql": "SELECT $__timeGroupAlias(\"timestamp\",'1m'), count(*) AS alertes FROM alerts WHERE $__timeFilter(\"timestamp\") GROUP BY 1 ORDER BY 1" }]
+      "id": 5,
+      "type": "timeseries",
+      "title": "Events par minute",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT $__timeGroupAlias(\"timestamp\",'1m'), count(*) AS events FROM events WHERE $__timeFilter(\"timestamp\") GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "barAlignment": 0
+          }
+        },
+        "overrides": []
+      }
     },
     {
-      "id": 6, "type": "table", "title": "Dernieres alertes",
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
-      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
-        "rawSql": "SELECT \"timestamp\", type, salle, message FROM alerts ORDER BY id DESC LIMIT 10" }]
+      "id": 6,
+      "type": "timeseries",
+      "title": "Alertes par minute",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT $__timeGroupAlias(\"timestamp\",'1m'), count(*) AS alertes FROM alerts WHERE $__timeFilter(\"timestamp\") GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "barAlignment": 0
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "piechart",
+      "title": "Alertes par type",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT type, count(*) AS total FROM alerts GROUP BY type"
+        }
+      ],
+      "options": {
+        "pieType": "donut",
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^total$/"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "INCENDIE"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "INTRUSION"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Events par type de capteur",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT type, count(*) AS total FROM events GROUP BY type ORDER BY total DESC"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^total$/"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Events par salle",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT salle, count(*) AS total FROM events GROUP BY salle ORDER BY total DESC"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^total$/"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Dernieres alertes",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "campus-pg"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "campus-pg"
+          },
+          "rawSql": "SELECT \"timestamp\" AS \"Heure\", type AS \"Type\", salle AS \"Salle\", message AS \"Message\" FROM alerts ORDER BY id DESC LIMIT 10"
+        }
+      ],
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "INCENDIE": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "INTRUSION": {
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
