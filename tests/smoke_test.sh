@@ -127,11 +127,6 @@ $PY services/simulator/load_test.py 200 5 > /tmp/load.log 2>&1
 cat /tmp/load.log
 if grep -q "Succes: 200/200" /tmp/load.log; then echo "PASS  Test de charge 200/200"; PASS=$((PASS+1)); else echo "FAIL  Test de charge"; FAIL=$((FAIL+1)); fi
 
-echo ""
-echo "=============================="
-echo "Resultat: $PASS PASS, $FAIL FAIL"
-echo "=============================="
-echo "Pas encore teste: Detection, stockage PostgreSQL (pas encore developpes)"
 echo "=== 7. Detection (Regles metier) ==="
 
 # Fonction pour recuperer le nombre d'alertes en base
@@ -182,3 +177,9 @@ if [ "$EVENTS_COUNT" -ge 5 ]; then echo "PASS  PostgreSQL: events stockes ($EVEN
 docker compose restart postgres >/dev/null 2>&1
 sleep 5
 check "PostgreSQL: alertes persistent apres restart" "2" "$(db_count)"
+
+echo ""
+echo "=============================="
+echo "Resultat: $PASS PASS, $FAIL FAIL"
+echo "=============================="
+[ "$FAIL" -eq 0 ]
