@@ -1,0 +1,58 @@
+{
+  "title": "Campus Security",
+  "uid": "campus-security",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Events enregistres",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+        "rawSql": "SELECT count(*) AS events FROM events" }]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Alertes",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+        "rawSql": "SELECT count(*) AS alertes FROM alerts" }]
+    },
+    {
+      "id": 3, "type": "bargauge", "title": "Alertes par type",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+        "rawSql": "SELECT type, count(*) AS total FROM alerts GROUP BY type" }]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Events par minute",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "refId": "A", "format": "time_series", "rawQuery": true, "editorMode": "code",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+        "rawSql": "SELECT $__timeGroupAlias(\"timestamp\",'1m'), count(*) AS events FROM events WHERE $__timeFilter(\"timestamp\") GROUP BY 1 ORDER BY 1" }]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Alertes par minute",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "refId": "A", "format": "time_series", "rawQuery": true, "editorMode": "code",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+        "rawSql": "SELECT $__timeGroupAlias(\"timestamp\",'1m'), count(*) AS alertes FROM alerts WHERE $__timeFilter(\"timestamp\") GROUP BY 1 ORDER BY 1" }]
+    },
+    {
+      "id": 6, "type": "table", "title": "Dernieres alertes",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
+      "targets": [{ "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "campus-pg" },
+        "rawSql": "SELECT \"timestamp\", type, salle, message FROM alerts ORDER BY id DESC LIMIT 10" }]
+    }
+  ]
+}

@@ -28,6 +28,7 @@ services:
     depends_on:
       - rabbitmq
     restart: on-failure
+
   detection:
     build: ./services/detection
     environment:
@@ -38,6 +39,21 @@ services:
       - postgres
     restart: on-failure
 
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - postgres
+
 volumes:
   rabbitmq_data:
   postgres_data:
+  grafana_data:
