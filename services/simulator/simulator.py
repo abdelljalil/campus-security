@@ -28,7 +28,7 @@ def evenement_normal():
         "porte": random.choice(["ouverte", "fermee"]),
         "mouvement": random.choice(["detecte", "aucun"]),
         "badge": random.choice(["succes", "succes", "echec"]),
-        "fumee": "non",
+        "fumee": "oui" if random.random() < 0.1 else "non",
         "temperature": str(random.randint(18, 28)),
     }
     envoyer(capteur, type_, valeurs[type_], salle)
