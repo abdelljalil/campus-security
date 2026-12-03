@@ -69,4 +69,4 @@ Test de charge (nombre de requêtes, requêtes en parallèle) :
 - Étudiant 2 : simulateur et gateway
 - Étudiant 3 : detection, stockage, supervision Grafana
 
-(à compléter avec les noms réels)
+
