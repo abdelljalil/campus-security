@@ -97,3 +97,23 @@ Les mots de passe sont des valeurs de développement uniquement.
 - Étudiant 3 : detection (règles) + stockage + supervision Grafana
 
 *(à mettre à jour avec les noms réels avant la remise)*
+
+## Tests et évaluation
+
+### Tests fonctionnels et d'intégration
+
+Le script `tests/smoke_test.sh` couvre : validation des événements (200/422), persistance des messages pendant l'arrêt de Detection, panne de RabbitMQ (503 puis reprise), fonctionnement du simulateur, règles INTRUSION et INCENDIE, et stockage PostgreSQL.
+
+### Test de charge
+
+Mesures réalisées avec `services/simulator/load_test.py` (requêtes POST `/events` sur un environnement Docker Compose local) :
+
+| Requêtes | Workers | Succès | Débit (req/s) | Latence moyenne | p95 | Max |
+|---|---|---|---|---|---|---|
+| 200 | 5 | 200/200 | 63.3 | 78.5 ms | 90.3 ms | 101.2 ms |
+| 500 | 10 | 500/500 | 58.9 | 168.9 ms | 202.1 ms | 252.6 ms |
+| 1000 | 20 | 1000/1000 | 56.6 | 351.9 ms | 459.3 ms | 550.1 ms |
+
+### Interprétation
+
+Le taux de réussite reste à 100 % sous charge. En revanche, le débit stagne autour de 60 req/s et la latence augmente presque linéairement avec le nombre de requêtes concurrentes. Le goulot d'étranglement est la création d'une connexion RabbitMQ par requête dans la Gateway (`get_channel()`). Une connexion partagée, ou un pool de connexions, devrait améliorer ces résultats.
