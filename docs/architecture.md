@@ -12,6 +12,96 @@ Simulateur -> Gateway (FastAPI) -> RabbitMQ (sensor.events) -> Detection -> Post
 4. Detection consomme la queue, enregistre l'événement dans la table `events`, applique les règles de sécurité, écrit les alertes dans `alerts`, puis envoie l'ack.
 5. Grafana lit PostgreSQL et affiche le dashboard `Campus Security - Supervision`.
 
+## Pourquoi une architecture distribuée ?
+
+- **Découplage** : la Gateway répond vite au capteur sans attendre le traitement. RabbitMQ fait le lien de façon asynchrone.
+- **Tolérance aux pannes** : si Detection ou PostgreSQL s'arrête, les messages restent dans la queue durable et ne sont pas perdus.
+- **Évolutivité** : chaque service peut être déployé et mis à l'échelle séparément (ex : plusieurs instances de Detection).
+- **Indépendance** : chaque service a une seule responsabilité et peut être modifié sans toucher aux autres.
+
+## Composants et responsabilités
+
+| Composant | Rôle | Technologie |
+|---|---|---|
+| Simulateur | Génère des événements de capteurs et des scénarios d'attaque | Python, requests |
+| Gateway | Reçoit, valide (Pydantic) et publie les événements | FastAPI |
+| RabbitMQ | Transporte les messages de façon asynchrone et durable | RabbitMQ 3 |
+| Detection | Consomme la queue, stocke les événements et applique les règles | Python, pika, psycopg2 |
+| PostgreSQL | Stocke les événements et les alertes | PostgreSQL 16 |
+| Grafana | Affiche le tableau de bord de supervision | Grafana 11 |
+
+## Choix technologiques
+
+- **FastAPI** : API REST simple, validation automatique avec Pydantic, documentation Swagger générée.
+- **RabbitMQ** : messagerie asynchrone avec queues durables, messages persistants et acquittement (ack). Plus simple à mettre en place que Kafka pour ce volume.
+- **PostgreSQL** : stockage relationnel fiable et source de données native pour Grafana.
+- **Grafana** : dashboard provisionné automatiquement, rafraîchissement toutes les 10 s.
+- **Docker Compose** : déploiement reproductible de tous les services en une seule commande.
+
+## Diagrammes
+
+### Diagramme d'architecture
+
+```mermaid
+flowchart LR
+    S[Simulateur] -->|HTTP POST /events| G[Gateway FastAPI]
+    G -->|AMQP publish| R[(RabbitMQ<br/>sensor.events)]
+    R -->|consume| D[Detection]
+    D -->|SQL| P[(PostgreSQL)]
+    P -->|SQL| GR[Grafana]
+```
+
+### Diagramme de déploiement
+
+```mermaid
+flowchart TB
+    SIM["Simulateur<br/>(Python, machine hôte)"]
+    subgraph HOTE["Machine hôte (Docker Compose)"]
+        subgraph NET["Réseau Docker : campus-security_default"]
+            GW["Conteneur gateway<br/>FastAPI :8000"]
+            RMQ["Conteneur rabbitmq<br/>AMQP :5672 / UI :15672"]
+            DET["Conteneur detection"]
+            PG["Conteneur postgres<br/>:5432"]
+            GF["Conteneur grafana<br/>:3000"]
+        end
+        V1[("Volume rabbitmq_data")]
+        V2[("Volume postgres_data")]
+        V3[("Volume grafana_data")]
+    end
+    SIM -->|HTTP 8000| GW
+    GW -->|AMQP 5672 via nom rabbitmq| RMQ
+    DET -->|AMQP 5672| RMQ
+    DET -->|SQL 5432| PG
+    GF -->|SQL 5432| PG
+    RMQ --- V1
+    PG --- V2
+    GF --- V3
+```
+
+### Diagramme de séquence
+
+```mermaid
+sequenceDiagram
+    participant S as Simulateur
+    participant G as Gateway
+    participant R as RabbitMQ
+    participant D as Detection
+    participant P as PostgreSQL
+    S->>G: POST /events (JSON)
+    G->>G: Validation (Pydantic)
+    alt event invalide
+        G-->>S: 422
+    else RabbitMQ indisponible
+        G-->>S: 503
+    else ok
+        G->>R: publish (routing key sensor.event, persistant)
+        G-->>S: 200 ok
+        R->>D: livre le message (queue sensor.events)
+        D->>P: INSERT event, règles, INSERT alert
+        D->>R: ack après traitement
+    end
+```
+
 ## Format d'un événement
 
 Envoyé par le simulateur :
@@ -41,7 +131,7 @@ Reçu par Detection (la Gateway ajoute le `timestamp`) :
 | `porte` | `ouverte`, `fermee` | |
 | `mouvement` | `detecte`, `aucun` | |
 | `badge` | `succes`, `echec` | seul `echec` alimente la règle INTRUSION |
-| `fumee` | `non` (normal), `oui` / `detectee` | seul un état positif déclenche INCENDIE |
+| `fumee` | `non` (normal), `oui` | seul un état positif déclenche INCENDIE |
 | `temperature` | nombre en texte (ex: `"22"`) | |
 
 ## Règles de détection
@@ -51,7 +141,7 @@ Reçu par Detection (la Gateway ajoute le `timestamp`) :
 
 ## Stockage PostgreSQL
 
-Base `campus`, créée automatiquement par Detection au démarrage.
+La base `campus` est créée par PostgreSQL au démarrage (variable `POSTGRES_DB`). Les tables `events` et `alerts` sont créées automatiquement par Detection.
 
 ```sql
 events (id SERIAL PK, type VARCHAR(50), salle VARCHAR(50), valeur TEXT, timestamp TIMESTAMPTZ)
@@ -78,7 +168,7 @@ Les mots de passe sont des valeurs de développement uniquement.
 |---|---|---|
 | RabbitMQ arrêté | La Gateway répond 503 ; le client doit réessayer | Cluster RabbitMQ avec quorum queues |
 | PostgreSQL arrêté | Detection remet le message dans la queue (`requeue=True`) et attend la reconnexion | Réplica PostgreSQL et sauvegardes régulières |
-| Detection arrêté | Les messages restent dans la queue durable `sensor.events` | Plusieurs instances consommatrices (competing consumers) |
+| Detection arrêté | Les messages restent dans la queue durable `sensor.events`, les alertes sont retardées | Plusieurs instances consommatrices (competing consumers) |
 | Gateway arrêtée | Le simulateur reçoit une erreur de connexion, l'événement est perdu | Plusieurs instances derrière un load balancer, réessai côté client |
 | Message invalide | Rejeté sans remise en queue (`requeue=False`), pas de boucle infinie | Dead-letter queue pour analyse |
 
@@ -88,21 +178,21 @@ Les mots de passe sont des valeurs de développement uniquement.
 - **Compteur INTRUSION en mémoire** : avec plusieurs instances de Detection, chacune compte séparément et l'alerte peut être manquée. Il faudrait un stockage partagé (ex: Redis).
 - **Connexion RabbitMQ par requête** : la Gateway ouvre et ferme une connexion à chaque `POST`, ce qui limite le débit. Une connexion partagée est une amélioration possible.
 - **Single point of failure** : une seule instance de RabbitMQ et de PostgreSQL.
+- **Supervision de Detection** : si Detection s'arrête, le dashboard n'affiche plus de nouvelles alertes sans signaler la panne. Une alerte sur la taille de la queue serait nécessaire.
 - **Sécurité** : identifiants en clair dans `docker-compose.yml`, acceptables uniquement en développement.
 
 ## Répartition du travail
 
-- Étudiant 1 : infrastructure (Docker Compose, RabbitMQ), diagrammes, tests de charge
-- Étudiant 2 : simulateur + gateway
-- Étudiant 3 : detection (règles) + stockage + supervision Grafana
-
-*(à mettre à jour avec les noms réels avant la remise)*
+- Abdelljalil Ben Mbark : infrastructure (Docker Compose, RabbitMQ), diagrammes, tests de charge
+- Hiba Bahaki : simulateur + gateway
+- Kaoutar Amehmaze : detection (règles) + stockage + supervision Grafana
 
 ## Tests et évaluation
 
 ### Tests fonctionnels et d'intégration
 
-Le script `tests/smoke_test.sh` couvre : validation des événements (200/422), persistance des messages pendant l'arrêt de Detection, panne de RabbitMQ (503 puis reprise), fonctionnement du simulateur, règles INTRUSION et INCENDIE, et stockage PostgreSQL.
+- `tests/test_rules.py` (pytest) : tests unitaires des règles INTRUSION et INCENDIE, sans RabbitMQ ni PostgreSQL.
+- `tests/smoke_test.sh` : validation des événements (200/422), persistance des messages pendant l'arrêt de Detection, panne de RabbitMQ (503 puis reprise), fonctionnement du simulateur, règles INTRUSION et INCENDIE, et stockage PostgreSQL.
 
 ### Test de charge
 
