@@ -88,3 +88,10 @@ Encadrant : Pr. Youssef EL HABOUZ
 | Abdelljalil Ben Mbark | Dépôt GitHub, simulateur, architecture (`docs/architecture.md`), supervision Grafana, présentation, script `tests/smoke_test.sh` |
 | Kaoutar Amehmaze | Gateway (FastAPI), test de charge (`load_test.py`), pytest |
 | Hiba Bahaki | Service Detection, tests des règles (`tests/test_rules.py`), rapport |
+## Rapport et présentation
+- Rapport : docs/rapport.pdf
+- Présentation : docs/Campus Security IoT.pdf
+
+## Rapport et présentation
+- Rapport : docs/rapport.pdf
+- Présentation : docs/Campus_Security_IoT.pdf
